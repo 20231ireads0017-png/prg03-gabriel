@@ -5,6 +5,7 @@
 package br.com.ifba.paciente.dao;
 
 import br.com.ifba.paciente.entity.Paciente;
+import br.com.ifba.infrastructure.test.IdTestUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,7 +22,7 @@ public class FakePacienteDao implements PacienteIDao {
     @Override
     public <S extends Paciente> S save(S paciente) {
         if (paciente.getId() == null) {
-            paciente.setId(proximoId++);
+            IdTestUtil.atribuirId(paciente, proximoId++);
         }
 
         for (int i = 0; i < pacientes.size(); i++) {

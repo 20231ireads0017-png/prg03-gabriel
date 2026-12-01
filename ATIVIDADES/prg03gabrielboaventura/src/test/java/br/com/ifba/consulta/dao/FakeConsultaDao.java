@@ -5,6 +5,7 @@
 package br.com.ifba.consulta.dao;
 
 import br.com.ifba.consulta.entity.Consulta;
+import br.com.ifba.infrastructure.test.IdTestUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,7 +22,7 @@ public class FakeConsultaDao implements ConsultaIDao {
     @Override
     public <S extends Consulta> S save(S consulta) {
         if (consulta.getId() == null) {
-            consulta.setId(proximoId++);
+            IdTestUtil.atribuirId(consulta, proximoId++);
         }
 
         for (int i = 0; i < consultas.size(); i++) {

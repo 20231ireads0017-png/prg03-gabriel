@@ -7,7 +7,8 @@ package br.com.ifba.exame.controller;
 import br.com.ifba.exame.entity.Exame;
 import br.com.ifba.exame.service.ExameIService;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 /**
@@ -15,13 +16,11 @@ import org.springframework.stereotype.Controller;
  * @author gabri
  */
 @Controller
+@RequiredArgsConstructor
 public class ExameController implements ExameIController {
 
+    @NonNull
     private final ExameIService service;
-
-    public ExameController(ExameIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public Exame save(Exame exame) {

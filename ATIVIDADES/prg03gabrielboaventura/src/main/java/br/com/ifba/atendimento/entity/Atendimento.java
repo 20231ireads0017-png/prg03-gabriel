@@ -6,40 +6,28 @@ package br.com.ifba.atendimento.entity;
 
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import jakarta.persistence.MappedSuperclass;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /**
  *
  * @author gabri
  */
 @MappedSuperclass
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 public abstract class Atendimento extends PersistenceEntity {
 
+    @Getter
+    @Setter
     private String especialidade;
+
+    @Getter
+    @Setter
     private String data;
-
-    protected Atendimento() {
-    }
-
-    public Atendimento(String especialidade, String data) {
-        this.especialidade = especialidade;
-        this.data = data;
-    }
-
-    public String getEspecialidade() {
-        return especialidade;
-    }
-
-    public void setEspecialidade(String especialidade) {
-        this.especialidade = especialidade;
-    }
-
-    public String getData() {
-        return data;
-    }
-
-    public void setData(String data) {
-        this.data = data;
-    }
 
     public abstract String getTipoAtendimento();
 }

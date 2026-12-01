@@ -5,6 +5,7 @@
 package br.com.ifba.exame.dao;
 
 import br.com.ifba.exame.entity.Exame;
+import br.com.ifba.infrastructure.test.IdTestUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -21,7 +22,7 @@ public class FakeExameDao implements ExameIDao {
     @Override
     public <S extends Exame> S save(S exame) {
         if (exame.getId() == null) {
-            exame.setId(proximoId++);
+            IdTestUtil.atribuirId(exame, proximoId++);
         }
 
         for (int i = 0; i < exames.size(); i++) {

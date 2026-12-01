@@ -7,7 +7,8 @@ package br.com.ifba.consulta.controller;
 import br.com.ifba.consulta.entity.Consulta;
 import br.com.ifba.consulta.service.ConsultaIService;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 /**
@@ -15,13 +16,11 @@ import org.springframework.stereotype.Controller;
  * @author gabri
  */
 @Controller
+@RequiredArgsConstructor
 public class ConsultaController implements ConsultaIController {
 
+    @NonNull
     private final ConsultaIService service;
-
-    public ConsultaController(ConsultaIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public Consulta save(Consulta consulta) {

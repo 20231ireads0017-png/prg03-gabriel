@@ -11,7 +11,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 /**
  *
@@ -19,27 +24,40 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "usuarios")
+// Construtor vazio exigido pela JPA
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Usuario extends PersistenceEntity implements Autenticavel {
 
     @Column(nullable = false)
+    @Getter
+    @Setter
     private String nome;
 
+    // O e-mail identifica o usuário no sistema e funciona como seu login
     @Column(nullable = false, unique = true)
+    @Getter
+    @Setter
+    @EqualsAndHashCode.Include
     private String email;
 
     @Column(nullable = false)
+    @Getter
+    @Setter
     private String senha;
 
     @Column(length = 20)
+    @Getter
+    @Setter
     private String telefone;
 
     // Relacionamento ainda não persistido no banco
     @Transient
+    @Getter
+    @Setter
     private Paciente paciente;
-
-    // Construtor vazio exigido pela JPA
-    public Usuario() {
-    }
 
     public Usuario(String nome, String email, String senha) {
         this.nome = nome;
@@ -47,68 +65,8 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
         this.senha = senha;
     }
 
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
-    }
-
-    public String getTelefone() {
-        return telefone;
-    }
-
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
-    }
-
-    public Paciente getPaciente() {
-        return paciente;
-    }
-
-    public void setPaciente(Paciente paciente) {
-        this.paciente = paciente;
-    }
-
     @Override
     public boolean autenticar(String email, String senha) {
         return this.email.equals(email) && this.senha.equals(senha);
-    }
-
-    // O e-mail identifica o usuário no sistema e funciona como seu login
-    @Override
-    public boolean equals(Object objeto) {
-        if (this == objeto) {
-            return true;
-        }
-
-        if (!(objeto instanceof Usuario)) {
-            return false;
-        }
-
-        Usuario usuario = (Usuario) objeto;
-        return Objects.equals(this.email, usuario.email);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(email);
     }
 }

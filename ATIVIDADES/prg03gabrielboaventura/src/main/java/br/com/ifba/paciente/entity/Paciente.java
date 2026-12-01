@@ -14,6 +14,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.FetchType;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 /**
  *
@@ -21,19 +26,22 @@ import java.util.List;
  */
 @Entity
 @Table(name = "pacientes")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@ToString(onlyExplicitlyIncluded = true)
 public class Paciente extends PersistenceEntity {
 
+    @Getter
+    @Setter
     private String nome;
 
     @Column(name = "cartao_sus", unique = true)
+    @Getter
+    @Setter
     private String cartaoSus;
 
     @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "paciente_id")
     private List<Consulta> consultas = new ArrayList<>();
-
-    protected Paciente() {
-    }
 
     public Paciente(String nome, String cartaoSus) {
         this.nome = nome;
@@ -42,22 +50,6 @@ public class Paciente extends PersistenceEntity {
 
     public void adicionarConsulta(Consulta consulta) {
         consultas.add(consulta);
-    }
-
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getCartaoSus() {
-        return cartaoSus;
-    }
-
-    public void setCartaoSus(String cartaoSus) {
-        this.cartaoSus = cartaoSus;
     }
 
     // Retorna uma cópia para proteger a lista interna contra alterações externas.
