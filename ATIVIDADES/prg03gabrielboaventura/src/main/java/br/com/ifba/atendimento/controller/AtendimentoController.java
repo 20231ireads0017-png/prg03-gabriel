@@ -6,7 +6,8 @@ package br.com.ifba.atendimento.controller;
 
 import br.com.ifba.atendimento.entity.Atendimento;
 import br.com.ifba.atendimento.service.AtendimentoIService;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 /**
@@ -14,13 +15,11 @@ import org.springframework.stereotype.Controller;
  * @author gabri
  */
 @Controller
+@RequiredArgsConstructor
 public class AtendimentoController implements AtendimentoIController {
 
+    @NonNull
     private final AtendimentoIService service;
-
-    public AtendimentoController(AtendimentoIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public String processar(Atendimento atendimento) {

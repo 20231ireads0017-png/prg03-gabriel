@@ -7,7 +7,9 @@ package br.com.ifba.exame.service;
 import br.com.ifba.exame.dao.ExameIDao;
 import br.com.ifba.exame.entity.Exame;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,18 +17,21 @@ import org.springframework.stereotype.Service;
  * @author gabri
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class ExameService implements ExameIService {
 
+    @NonNull
     private final ExameIDao dao;
-
-    public ExameService(ExameIDao dao) {
-        this.dao = Objects.requireNonNull(dao);
-    }
 
     @Override
     public Exame save(Exame exame) {
         validarExame(exame);
-        return dao.save(exame);
+
+        Exame salvo = dao.save(exame);
+        log.info("Exame cadastrado com sucesso.");
+
+        return salvo;
     }
 
     @Override
@@ -34,11 +39,15 @@ public class ExameService implements ExameIService {
         validarExame(exame);
 
         if (!existeExame(exame)) {
+            log.warn("Atualização rejeitada: exame não encontrado.");
             throw new IllegalArgumentException(
                     "Exame não encontrado.");
         }
 
-        return dao.save(exame);
+        Exame atualizado = dao.save(exame);
+        log.info("Exame atualizado com sucesso.");
+
+        return atualizado;
     }
 
     @Override
@@ -49,16 +58,21 @@ public class ExameService implements ExameIService {
         }
 
         if (!existeExame(exame)) {
+            log.warn("Exclusão rejeitada: exame não encontrado.");
             throw new IllegalArgumentException(
                     "Exame não encontrado.");
         }
 
         dao.delete(exame);
+        log.info("Exame excluído com sucesso.");
     }
 
     @Override
     public List<Exame> findAll() {
-        return dao.findAll();
+        List<Exame> exames = dao.findAll();
+        log.debug("Quantidade de exames encontrados: {}", exames.size());
+
+        return exames;
     }
 
     private boolean existeExame(Exame exame) {

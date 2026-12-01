@@ -9,6 +9,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -18,25 +24,19 @@ import org.hibernate.type.SqlTypes;
  */
 @Entity
 @Table(name = "consultas")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
 public class Consulta extends Atendimento {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Getter
+    @Setter
     private StatusConsulta status = StatusConsulta.AGENDADA;
-
-    protected Consulta() {
-    }
 
     public Consulta(String especialidade, String data) {
         super(especialidade, data);
-    }
-
-    public StatusConsulta getStatus() {
-        return status;
-    }
-
-    public void setStatus(StatusConsulta status) {
-        this.status = status;
     }
 
     @Override

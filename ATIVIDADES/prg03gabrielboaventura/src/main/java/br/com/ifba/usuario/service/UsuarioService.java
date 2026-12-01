@@ -8,7 +8,9 @@ import br.com.ifba.usuario.dao.UsuarioIDao;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,35 +18,43 @@ import org.springframework.stereotype.Service;
  * @author gabri
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class UsuarioService implements UsuarioIService {
 
+    @NonNull
     private final UsuarioIDao dao;
-
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = Objects.requireNonNull(dao);
-    }
 
     @Override
     public Usuario save(Usuario usuario) {
         validarUsuario(usuario);
 
         if (dao.existsByEmail(usuario.getEmail())) {
+            log.warn("Cadastro rejeitado: e-mail já cadastrado.");
             throw new IllegalArgumentException(
                     "Já existe um usuário com este e-mail.");
         }
 
-        return dao.save(usuario);
+        Usuario salvo = dao.save(usuario);
+        log.info("Usuário cadastrado com sucesso.");
+
+        return salvo;
     }
 
     @Override
     public Usuario update(Usuario usuario) {
         validarUsuario(usuario);
-        return dao.save(usuario);
+
+        Usuario atualizado = dao.save(usuario);
+        log.info("Usuário atualizado com sucesso.");
+
+        return atualizado;
     }
 
     @Override
     public void delete(Usuario usuario) {
         dao.delete(usuario);
+        log.info("Operação de exclusão de usuário concluída.");
     }
 
     @Override
@@ -54,7 +64,10 @@ public class UsuarioService implements UsuarioIService {
 
     @Override
     public List<Usuario> findAll() {
-        return dao.findAll();
+        List<Usuario> usuarios = dao.findAll();
+        log.debug("Quantidade de usuários encontrados: {}", usuarios.size());
+
+        return usuarios;
     }
 
     @Override
@@ -65,18 +78,30 @@ public class UsuarioService implements UsuarioIService {
     @Override
     public boolean autenticar(String email, String senha) {
         if (email == null || senha == null) {
+            log.warn("Autenticação rejeitada: credenciais incompletas.");
             return false;
         }
 
         Usuario usuario = dao.findByEmail(email.trim());
 
-        return usuario != null
+        boolean autenticado = usuario != null
                 && usuario.autenticar(email.trim(), senha);
+
+        if (autenticado) {
+            log.info("Autenticação realizada com sucesso.");
+        } else {
+            log.warn("Autenticação rejeitada: credenciais inválidas.");
+        }
+
+        return autenticado;
     }
 
     @Override
     public List<Usuario> pesquisar(String texto) {
-        return dao.pesquisar(texto);
+        List<Usuario> resultado = dao.pesquisar(texto);
+        log.debug("Pesquisa de usuários retornou {} registros.", resultado.size());
+
+        return resultado;
     }
 
     private void validarUsuario(Usuario usuario) {

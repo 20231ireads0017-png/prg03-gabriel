@@ -8,11 +8,13 @@ import br.com.ifba.atendimento.entity.ProcessadorAtendimento;
 import br.com.ifba.consulta.entity.Consulta;
 import br.com.ifba.exame.entity.Exame;
 import br.com.ifba.infra.jpa.FlywayUtil;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  *
  * @author gabri
  */
+@Slf4j
 public class Prg03gabrielboaventura {
 
     public static void main(String[] args) {
@@ -30,7 +32,10 @@ public class Prg03gabrielboaventura {
         Consulta consulta = new Consulta("Cardiologia", "27/09/2026");
         Exame exame = new Exame("Radiologia", "27/09/2026");
 
-        System.out.println(processador.processar(consulta));
-        System.out.println(processador.processar(exame));
+        processador.processar(consulta);
+        log.info("Demonstração de consulta processada.");
+
+        processador.processar(exame);
+        log.info("Demonstração de exame processado.");
     }
 }

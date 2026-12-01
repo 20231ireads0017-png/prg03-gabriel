@@ -6,7 +6,9 @@ package br.com.ifba.atendimento.service;
 
 import br.com.ifba.atendimento.entity.Atendimento;
 import br.com.ifba.atendimento.entity.ProcessadorAtendimento;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -14,13 +16,12 @@ import org.springframework.stereotype.Service;
  * @author gabri
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class AtendimentoService implements AtendimentoIService {
 
+    @NonNull
     private final ProcessadorAtendimento processador;
-
-    public AtendimentoService(ProcessadorAtendimento processador) {
-        this.processador = Objects.requireNonNull(processador);
-    }
 
     @Override
     public String processar(Atendimento atendimento) {
@@ -41,6 +42,10 @@ public class AtendimentoService implements AtendimentoIService {
                     "A data do atendimento é obrigatória.");
         }
 
-        return processador.processar(atendimento);
+        String resultado = processador.processar(atendimento);
+
+        log.info("Atendimento processado com sucesso.");
+
+        return resultado;
     }
 }

@@ -7,7 +7,9 @@ package br.com.ifba.consulta.service;
 import br.com.ifba.consulta.dao.ConsultaIDao;
 import br.com.ifba.consulta.entity.Consulta;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -15,18 +17,21 @@ import org.springframework.stereotype.Service;
  * @author gabri
  */
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class ConsultaService implements ConsultaIService {
 
+    @NonNull
     private final ConsultaIDao dao;
-
-    public ConsultaService(ConsultaIDao dao) {
-        this.dao = Objects.requireNonNull(dao);
-    }
 
     @Override
     public Consulta save(Consulta consulta) {
         validarConsulta(consulta);
-        return dao.save(consulta);
+
+        Consulta salva = dao.save(consulta);
+        log.info("Consulta cadastrada com sucesso.");
+
+        return salva;
     }
 
     @Override
@@ -34,11 +39,15 @@ public class ConsultaService implements ConsultaIService {
         validarConsulta(consulta);
 
         if (!existeConsulta(consulta)) {
+            log.warn("Atualização rejeitada: consulta não encontrada.");
             throw new IllegalArgumentException(
                     "Consulta não encontrada.");
         }
 
-        return dao.save(consulta);
+        Consulta atualizada = dao.save(consulta);
+        log.info("Consulta atualizada com sucesso.");
+
+        return atualizada;
     }
 
     @Override
@@ -49,16 +58,21 @@ public class ConsultaService implements ConsultaIService {
         }
 
         if (!existeConsulta(consulta)) {
+            log.warn("Exclusão rejeitada: consulta não encontrada.");
             throw new IllegalArgumentException(
                     "Consulta não encontrada.");
         }
 
         dao.delete(consulta);
+        log.info("Consulta excluída com sucesso.");
     }
 
     @Override
     public List<Consulta> findAll() {
-        return dao.findAll();
+        List<Consulta> consultas = dao.findAll();
+        log.debug("Quantidade de consultas encontradas: {}", consultas.size());
+
+        return consultas;
     }
 
     private boolean existeConsulta(Consulta consulta) {

@@ -7,7 +7,8 @@ package br.com.ifba.paciente.controller;
 import br.com.ifba.paciente.entity.Paciente;
 import br.com.ifba.paciente.service.PacienteIService;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 /**
@@ -15,13 +16,11 @@ import org.springframework.stereotype.Controller;
  * @author gabri
  */
 @Controller
+@RequiredArgsConstructor
 public class PacienteController implements PacienteIController {
 
+    @NonNull
     private final PacienteIService service;
-
-    public PacienteController(PacienteIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public Paciente save(Paciente paciente) {

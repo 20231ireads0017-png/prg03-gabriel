@@ -5,6 +5,7 @@
 package br.com.ifba.usuario.dao;
 
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.infrastructure.test.IdTestUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,7 +25,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
     @Override
     public <S extends Usuario> S save(S usuario) {
         if (usuario.getId() == null) {
-            usuario.setId(proximoId++);
+            IdTestUtil.atribuirId(usuario, proximoId++);
         }
 
         for (int i = 0; i < usuarios.size(); i++) {
