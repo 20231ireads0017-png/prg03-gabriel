@@ -4,6 +4,9 @@
  */
 package br.com.ifba.usuario.validar;
 
+import java.util.Locale;
+import java.util.Objects;
+
 /**
  *
  * @author gabri
@@ -42,10 +45,12 @@ public class ValidadorUsuario {
             return false;
         }
 
-        java.util.Objects.requireNonNull(palavrasProibidas);
+        Objects.requireNonNull(palavrasProibidas);
+
+        String textoNormalizado = texto.toLowerCase(Locale.ROOT);
 
         for (String palavra : palavrasProibidas) {
-            if (texto.contains(palavra)) {
+            if (textoNormalizado.contains(palavra.toLowerCase(Locale.ROOT))) {
                 return true;
             }
         }

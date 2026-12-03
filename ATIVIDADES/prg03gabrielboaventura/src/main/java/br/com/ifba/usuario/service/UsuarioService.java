@@ -8,6 +8,7 @@ import br.com.ifba.usuario.dao.UsuarioIDao;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
+import java.util.Objects;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +45,17 @@ public class UsuarioService implements UsuarioIService {
     @Override
     public Usuario update(Usuario usuario) {
         validarUsuario(usuario);
+
+        // Verifica se o e-mail pertence a outro usuário.
+        Usuario existente = dao.findByEmail(usuario.getEmail());
+
+        if (existente != null
+                && !Objects.equals(existente.getId(), usuario.getId())) {
+
+            log.warn("Atualização rejeitada: e-mail já cadastrado.");
+            throw new IllegalArgumentException(
+                    "Já existe um usuário com este e-mail.");
+        }
 
         Usuario atualizado = dao.save(usuario);
         log.info("Usuário atualizado com sucesso.");
