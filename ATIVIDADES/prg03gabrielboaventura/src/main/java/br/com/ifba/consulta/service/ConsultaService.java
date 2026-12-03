@@ -4,6 +4,7 @@
  */
 package br.com.ifba.consulta.service;
 
+import br.com.ifba.atendimento.validar.ValidadorAtendimento;
 import br.com.ifba.consulta.dao.ConsultaIDao;
 import br.com.ifba.consulta.entity.Consulta;
 import java.util.List;
@@ -96,6 +97,13 @@ public class ConsultaService implements ConsultaIService {
                 || consulta.getData().isBlank()) {
             throw new IllegalArgumentException(
                     "A data da consulta é obrigatória.");
+        }
+
+        // Valida o formato e a existência da data.
+        if (!ValidadorAtendimento.dataValida(consulta.getData())) {
+            log.warn("Operação rejeitada: data da consulta inválida.");
+            throw new IllegalArgumentException(
+                    "Informe uma data válida no formato dd/MM/yyyy.");
         }
     }
 }

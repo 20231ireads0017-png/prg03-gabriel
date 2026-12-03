@@ -4,6 +4,7 @@
  */
 package br.com.ifba.exame.service;
 
+import br.com.ifba.atendimento.validar.ValidadorAtendimento;
 import br.com.ifba.exame.dao.ExameIDao;
 import br.com.ifba.exame.entity.Exame;
 import java.util.List;
@@ -96,6 +97,13 @@ public class ExameService implements ExameIService {
                 || exame.getData().isBlank()) {
             throw new IllegalArgumentException(
                     "A data do exame é obrigatória.");
+        }
+
+        // Valida o formato e a existência da data.
+        if (!ValidadorAtendimento.dataValida(exame.getData())) {
+            log.warn("Operação rejeitada: data do exame inválida.");
+            throw new IllegalArgumentException(
+                    "Informe uma data válida no formato dd/MM/yyyy.");
         }
     }
 }

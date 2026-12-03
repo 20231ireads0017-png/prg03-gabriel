@@ -82,4 +82,26 @@ public class ValidadorUsuarioTest {
     public void naoDeveEncontrarPalavraProibidaQuandoTextoForNull() {
         assertFalse(ValidadorUsuario.contemPalavraProibida(null));
     }
+
+    // Testes acrescentados após a revisão de código.
+    @Test
+    public void deveEncontrarPalavraProibidaEmMaiusculas() {
+        assertTrue(ValidadorUsuario.contemPalavraProibida(
+                "ADMIN@email.com"));
+    }
+
+    @Test
+    public void deveEncontrarPalavraProibidaComLetrasMisturadas() {
+        assertTrue(ValidadorUsuario.contemPalavraProibida(
+                "Teste@email.com"));
+
+        assertTrue(ValidadorUsuario.contemPalavraProibida(
+                "RoOt@email.com"));
+    }
+
+    @Test
+    public void deveIgnorarMaiusculasNaListaPersonalizada() {
+        assertTrue(ValidadorUsuario.contemPalavraProibida(
+                "usuario@email.com", new String[]{"USUARIO"}));
+    }
 }

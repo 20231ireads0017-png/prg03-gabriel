@@ -11,6 +11,7 @@ package br.com.ifba.consulta.service;
 
 import br.com.ifba.consulta.dao.FakeConsultaDao;
 import br.com.ifba.consulta.entity.Consulta;
+import br.com.ifba.infrastructure.test.IdTestUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -69,5 +70,40 @@ public class ConsultaServiceTest {
         service.delete(consulta);
 
         assertTrue(service.findAll().isEmpty());
+    }
+
+    // Testes acrescentados após a revisão de código.
+    @Test
+    void naoDeveCadastrarConsultaComDataInvalida() {
+        Consulta consulta = new Consulta("Cardiologia", "31/02/2026");
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.save(consulta));
+
+        assertEquals("Informe uma data válida no formato dd/MM/yyyy.",
+                erro.getMessage());
+
+        assertTrue(service.findAll().isEmpty());
+    }
+
+    @Test
+    void naoDeveAtualizarConsultaComDataInvalida() {
+        Consulta consulta = new Consulta("Cardiologia", "20/11/2026");
+        service.save(consulta);
+
+        Consulta alteracao = new Consulta("Cardiologia", "abc");
+
+        IdTestUtil.atribuirId(alteracao, consulta.getId());
+
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.update(alteracao));
+
+        assertEquals("Informe uma data válida no formato dd/MM/yyyy.",
+                erro.getMessage());
+
+        assertEquals("20/11/2026",
+                service.findAll().get(0).getData());
     }
 }
