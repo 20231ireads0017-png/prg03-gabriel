@@ -10,7 +10,8 @@ import br.com.ifba.usuario.interfaces.Autenticavel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.JoinColumn;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -24,7 +25,6 @@ import lombok.ToString;
  */
 @Entity
 @Table(name = "usuarios")
-// Construtor vazio exigido pela JPA
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString(onlyExplicitlyIncluded = true)
@@ -36,7 +36,7 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Setter
     private String nome;
 
-    // O e-mail identifica o usuário no sistema e funciona como seu login
+    // O e-mail identifica o usuário no sistema
     @Column(nullable = false, unique = true)
     @Getter
     @Setter
@@ -53,8 +53,9 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Setter
     private String telefone;
 
-    // Relacionamento ainda não persistido no banco
-    @Transient
+    // Relacionamento entre usuário e paciente
+    @OneToOne
+    @JoinColumn(name = "paciente_id", unique = true)
     @Getter
     @Setter
     private Paciente paciente;

@@ -216,7 +216,7 @@ public class PersistenciaRepositoryTest {
         });
     }
 
-    // Verifica o relacionamento entre paciente e consulta.
+    // Verifica o relacionamento bidirecional entre paciente e consulta.
     @Test
     public void devePersistirRelacionamentoPacienteConsulta() {
         transaction.executeWithoutResult(status -> {
@@ -224,15 +224,22 @@ public class PersistenciaRepositoryTest {
 
             String cartaoSus = UUID.randomUUID().toString();
 
-            Consulta consulta = consultaService.save(
-                    new Consulta("Clínica Geral", "25/11/2026"));
+            // Persiste primeiro o paciente.
+            Paciente paciente = pacienteService.save(
+                    new Paciente("Paciente Teste", cartaoSus));
 
-            Paciente paciente =
-                    new Paciente("Paciente Teste", cartaoSus);
+            assertNotNull(paciente.getId());
+
+            // Cria a consulta e estabelece o relacionamento.
+            Consulta consulta = new Consulta(
+                    "Clínica Geral", "25/11/2026");
 
             paciente.adicionarConsulta(consulta);
 
-            pacienteService.save(paciente);
+            // Persiste a consulta vinculada ao paciente.
+            Consulta salva = consultaService.save(consulta);
+
+            assertNotNull(salva.getId());
 
             sincronizarBanco();
 
@@ -242,8 +249,18 @@ public class PersistenciaRepositoryTest {
             assertNotNull(encontrado);
             assertEquals(1, encontrado.getConsultas().size());
 
-            assertEquals(consulta.getId(),
+            assertEquals(salva.getId(),
                     encontrado.getConsultas().get(0).getId());
+
+            // Verifica o relacionamento no sentido inverso.
+            Consulta consultaEncontrada =
+                    consultaRepository.findById(salva.getId())
+                            .orElseThrow();
+
+            assertNotNull(consultaEncontrada.getPaciente());
+
+            assertEquals(encontrado.getId(),
+                    consultaEncontrada.getPaciente().getId());
 
             // Verifica se a atualização preserva o relacionamento.
             encontrado.setNome("Paciente Atualizado");
@@ -254,10 +271,12 @@ public class PersistenciaRepositoryTest {
             Paciente atualizado =
                     pacienteService.findByCartaoSus(cartaoSus);
 
-            assertEquals("Paciente Atualizado", atualizado.getNome());
+            assertEquals("Paciente Atualizado",
+                    atualizado.getNome());
+
             assertEquals(1, atualizado.getConsultas().size());
 
-            assertEquals(consulta.getId(),
+            assertEquals(salva.getId(),
                     atualizado.getConsultas().get(0).getId());
         });
     }

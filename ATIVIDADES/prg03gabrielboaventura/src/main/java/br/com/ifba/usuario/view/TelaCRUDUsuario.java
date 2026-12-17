@@ -43,14 +43,14 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
         }
     }
 
-    private void carregarUsuarios() {
+    public void carregarUsuarios() {
         try {
             List<Usuario> usuarios = controller.findAll();
             preencherTabelaUsuarios(usuarios);
 
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     "Erro ao carregar usuários: " + e.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
@@ -62,6 +62,10 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
         this.controller = java.util.Objects.requireNonNull(controller);
         initComponents();
         carregarUsuarios();
+    }
+
+    public java.awt.Container obterPainel() {
+        return getContentPane();
     }
 
     /**
@@ -138,16 +142,18 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
                     .addComponent(jScrollPane1)
                     .addGroup(pnlPrincipalLayout.createSequentialGroup()
                         .addGroup(pnlPrincipalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(lblTitulo)
+                            .addGroup(pnlPrincipalLayout.createSequentialGroup()
+                                .addComponent(lblTitulo)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGroup(pnlPrincipalLayout.createSequentialGroup()
                                 .addComponent(lblPesquisar)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtPesquisar, javax.swing.GroupLayout.PREFERRED_SIZE, 127, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnPesquisar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btnPesquisar, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnAdicionar)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                                .addComponent(btnAdicionar)
+                                .addGap(39, 39, 39)))
                         .addComponent(btnExcluir)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnEditar)))
@@ -199,7 +205,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
 
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     "Erro ao pesquisar usuários: " + e.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
@@ -210,23 +216,23 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
 
     private void btnAdicionarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdicionarActionPerformed
         // TODO add your handling code here:
-        String nome = JOptionPane.showInputDialog(this, "Nome:");
+        String nome = JOptionPane.showInputDialog(pnlPrincipal, "Nome:");
         if (nome == null) {
             return;
         }
 
-        String email = JOptionPane.showInputDialog(this, "E-mail:");
+        String email = JOptionPane.showInputDialog(pnlPrincipal, "E-mail:");
         if (email == null) {
             return;
         }
 
-        String senha = JOptionPane.showInputDialog(this, "Senha:");
+        String senha = JOptionPane.showInputDialog(pnlPrincipal, "Senha:");
         if (senha == null) {
             return;
         }
 
         if (nome.isBlank() || email.isBlank() || senha.isBlank()) {
-            JOptionPane.showMessageDialog(this, "Preencha todos os campos.");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Preencha todos os campos.");
             return;
         }
 
@@ -234,13 +240,13 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
             Usuario usuario = new Usuario(nome.trim(), email.trim(), senha);
             controller.save(usuario);
 
-            JOptionPane.showMessageDialog(this, "Usuário cadastrado com sucesso!");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Usuário cadastrado com sucesso!");
 
             txtPesquisar.setText("");
             carregarUsuarios();
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     "Erro ao cadastrar usuário: " + e.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
@@ -253,7 +259,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
         int linha = tblUsuarios.getSelectedRow();
 
         if (linha == -1) {
-            JOptionPane.showMessageDialog(this, "Selecione um usuário para excluir.");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Selecione um usuário para excluir.");
             return;
         }
 
@@ -262,7 +268,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
                 .getValueAt(linhaModelo, 0)).longValue();
 
         int confirmacao = JOptionPane.showConfirmDialog(
-                this,
+                pnlPrincipal,
                 "Deseja realmente excluir o usuário de ID " + id + "?",
                 "Confirmar exclusão",
                 JOptionPane.YES_NO_OPTION
@@ -281,12 +287,12 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
 
             controller.delete(usuario);
 
-            JOptionPane.showMessageDialog(this, "Usuário excluído com sucesso!");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Usuário excluído com sucesso!");
             txtPesquisar.setText("");
             carregarUsuarios();
         } catch (br.com.ifba.usuario.exception.UsuarioNaoEncontradoException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     e.getMessage(),
                     "Usuário não encontrado",
                     JOptionPane.WARNING_MESSAGE
@@ -294,7 +300,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
             carregarUsuarios();
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     "Erro ao excluir usuário: " + e.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE
@@ -307,7 +313,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
         int linha = tblUsuarios.getSelectedRow();
 
         if (linha == -1) {
-            JOptionPane.showMessageDialog(this, "Selecione um usuário para editar.");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Selecione um usuário para editar.");
             return;
         }
 
@@ -323,21 +329,21 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
             }
 
             String nome = JOptionPane.showInputDialog(
-                    this, "Novo nome:", usuario.getNome());
+                    pnlPrincipal, "Novo nome:", usuario.getNome());
 
             if (nome == null) {
                 return;
             }
 
             String email = JOptionPane.showInputDialog(
-                    this, "Novo e-mail:", usuario.getEmail());
+                    pnlPrincipal, "Novo e-mail:", usuario.getEmail());
 
             if (email == null) {
                 return;
             }
 
             if (nome.isBlank() || email.isBlank()) {
-                JOptionPane.showMessageDialog(this, "Preencha todos os campos.");
+                JOptionPane.showMessageDialog(pnlPrincipal, "Preencha todos os campos.");
                 return;
             }
 
@@ -346,14 +352,14 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
 
             controller.update(usuario);
 
-            JOptionPane.showMessageDialog(this, "Usuário atualizado com sucesso!");
+            JOptionPane.showMessageDialog(pnlPrincipal, "Usuário atualizado com sucesso!");
 
             txtPesquisar.setText("");
             carregarUsuarios();
 
         } catch (br.com.ifba.usuario.exception.UsuarioNaoEncontradoException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     e.getMessage(),
                     "Usuário não encontrado",
                     JOptionPane.WARNING_MESSAGE
@@ -363,7 +369,7 @@ public class TelaCRUDUsuario extends javax.swing.JFrame {
 
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(
-                    this,
+                    pnlPrincipal,
                     "Erro ao atualizar usuário: " + e.getMessage(),
                     "Erro",
                     JOptionPane.ERROR_MESSAGE

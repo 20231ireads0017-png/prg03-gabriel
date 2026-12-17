@@ -10,7 +10,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Column;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.FetchType;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +38,7 @@ public class Paciente extends PersistenceEntity {
     @Setter
     private String cartaoSus;
 
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinColumn(name = "paciente_id")
+    @OneToMany(mappedBy = "paciente", fetch = FetchType.EAGER)
     private List<Consulta> consultas = new ArrayList<>();
 
     public Paciente(String nome, String cartaoSus) {
@@ -50,9 +48,10 @@ public class Paciente extends PersistenceEntity {
 
     public void adicionarConsulta(Consulta consulta) {
         consultas.add(consulta);
+        consulta.setPaciente(this);
     }
 
-    // Retorna uma cópia para proteger a lista interna contra alterações externas.
+    // Retorna uma cópia para proteger a lista interna.
     public List<Consulta> getConsultas() {
         return new ArrayList<>(consultas);
     }

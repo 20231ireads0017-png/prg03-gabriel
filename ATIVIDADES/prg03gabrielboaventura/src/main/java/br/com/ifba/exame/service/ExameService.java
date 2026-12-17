@@ -30,6 +30,7 @@ public class ExameService implements ExameIService {
         validarExame(exame);
 
         Exame salvo = dao.save(exame);
+
         log.info("Exame cadastrado com sucesso.");
 
         return salvo;
@@ -41,11 +42,13 @@ public class ExameService implements ExameIService {
 
         if (!existeExame(exame)) {
             log.warn("Atualização rejeitada: exame não encontrado.");
+
             throw new IllegalArgumentException(
                     "Exame não encontrado.");
         }
 
         Exame atualizado = dao.save(exame);
+
         log.info("Exame atualizado com sucesso.");
 
         return atualizado;
@@ -60,18 +63,22 @@ public class ExameService implements ExameIService {
 
         if (!existeExame(exame)) {
             log.warn("Exclusão rejeitada: exame não encontrado.");
+
             throw new IllegalArgumentException(
                     "Exame não encontrado.");
         }
 
         dao.delete(exame);
+
         log.info("Exame excluído com sucesso.");
     }
 
     @Override
     public List<Exame> findAll() {
         List<Exame> exames = dao.findAll();
-        log.debug("Quantidade de exames encontrados: {}", exames.size());
+
+        log.debug("Quantidade de exames encontrados: {}",
+                exames.size());
 
         return exames;
     }
@@ -89,12 +96,14 @@ public class ExameService implements ExameIService {
 
         if (exame.getEspecialidade() == null
                 || exame.getEspecialidade().isBlank()) {
+
             throw new IllegalArgumentException(
                     "A especialidade é obrigatória.");
         }
 
         if (exame.getData() == null
                 || exame.getData().isBlank()) {
+
             throw new IllegalArgumentException(
                     "A data do exame é obrigatória.");
         }
@@ -102,8 +111,29 @@ public class ExameService implements ExameIService {
         // Valida o formato e a existência da data.
         if (!ValidadorAtendimento.dataValida(exame.getData())) {
             log.warn("Operação rejeitada: data do exame inválida.");
+
             throw new IllegalArgumentException(
                     "Informe uma data válida no formato dd/MM/yyyy.");
+        }
+
+        // Valida o vínculo com o paciente, quando informado.
+        if (exame.getPaciente() != null
+                && exame.getPaciente().getId() == null) {
+
+            log.warn("Operação rejeitada: paciente sem identificador.");
+
+            throw new IllegalArgumentException(
+                    "Selecione um paciente cadastrado.");
+        }
+
+        // Valida o vínculo com a unidade de saúde, quando informada.
+        if (exame.getUnidadeSaude() != null
+                && exame.getUnidadeSaude().getId() == null) {
+
+            log.warn("Operação rejeitada: unidade sem identificador.");
+
+            throw new IllegalArgumentException(
+                    "Selecione uma unidade de saúde cadastrada.");
         }
     }
 }

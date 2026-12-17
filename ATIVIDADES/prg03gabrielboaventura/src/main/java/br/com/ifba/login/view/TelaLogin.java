@@ -9,27 +9,35 @@ import br.com.ifba.usuario.entity.Usuario;
 import org.springframework.stereotype.Component;
 import br.com.ifba.usuario.view.TelaCadastroUsuario;
 import org.springframework.beans.factory.ObjectProvider;
+import br.com.ifba.menu.view.TelaMenuPrincipal;
 
 /**
  *
  * @author gabri
  */
+
 @Component
 public class TelaLogin extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLogin.class.getName());
-    private final UsuarioIController controller;
-    private final ObjectProvider<TelaCadastroUsuario> telaCadastroProvider;
+    
+private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLogin.class.getName());
 
-    /**
-     * Creates new form TelaLogin
-     */
-    public TelaLogin(UsuarioIController controller,
-            ObjectProvider<TelaCadastroUsuario> telaCadastroProvider) {
-        this.controller = java.util.Objects.requireNonNull(controller);
-        this.telaCadastroProvider = java.util.Objects.requireNonNull(telaCadastroProvider);
-        initComponents();
-    }
+private final UsuarioIController controller;
+private final ObjectProvider<TelaCadastroUsuario> telaCadastroProvider;
+private final ObjectProvider<TelaMenuPrincipal> telaMenuProvider;
+
+
+public TelaLogin(UsuarioIController controller,
+        ObjectProvider<TelaCadastroUsuario> telaCadastroProvider,
+        ObjectProvider<TelaMenuPrincipal> telaMenuProvider) {
+
+    this.controller = java.util.Objects.requireNonNull(controller);
+    this.telaCadastroProvider = java.util.Objects.requireNonNull(telaCadastroProvider);
+    this.telaMenuProvider = java.util.Objects.requireNonNull(telaMenuProvider);
+
+    initComponents();
+    setLocationRelativeTo(null);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -155,7 +163,6 @@ public class TelaLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_txtLoginActionPerformed
 
     private void btnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntrarActionPerformed
-        // TODO add your handling code here:
         String loginDigitado = txtLogin.getText();
         String senhaDigitada = new String(txtSenha.getPassword());
 
@@ -164,13 +171,18 @@ public class TelaLogin extends javax.swing.JFrame {
                     loginDigitado, senhaDigitada);
 
             if (autenticado) {
-                javax.swing.JOptionPane.showMessageDialog(
-                        this,
-                        "Acesso liberado.",
-                        "Login",
-                        javax.swing.JOptionPane.INFORMATION_MESSAGE
-                );
+
+                TelaMenuPrincipal telaMenu = telaMenuProvider.getObject();
+
+                telaMenu.setLocationRelativeTo(null);
+                telaMenu.setVisible(true);
+
+                txtSenha.setText("");
+
+                this.dispose();
+
             } else {
+
                 javax.swing.JOptionPane.showMessageDialog(
                         this,
                         "Acesso negado.",
@@ -178,7 +190,9 @@ public class TelaLogin extends javax.swing.JFrame {
                         javax.swing.JOptionPane.ERROR_MESSAGE
                 );
             }
+
         } catch (RuntimeException e) {
+
             javax.swing.JOptionPane.showMessageDialog(
                     this,
                     "Erro ao autenticar usuário: " + e.getMessage(),
@@ -186,6 +200,7 @@ public class TelaLogin extends javax.swing.JFrame {
                     javax.swing.JOptionPane.ERROR_MESSAGE
             );
         }
+
     }//GEN-LAST:event_btnEntrarActionPerformed
 
     private void txtSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSenhaActionPerformed
