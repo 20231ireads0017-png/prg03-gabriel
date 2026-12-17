@@ -27,6 +27,11 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.orm.jpa.SharedEntityManagerCreator;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import br.com.ifba.especialidade.entity.Especialidade;
+import br.com.ifba.unidadesaude.entity.UnidadeSaude;
+import br.com.ifba.medico.entity.Medico;
+import br.com.ifba.receita.entity.Receita;
+import java.time.LocalDate;
 
 /**
  *
@@ -100,15 +105,15 @@ public class PersistenciaRepositoryTest {
             assertTrue(
                     pacienteRepository.existsByCartaoSus(cartaoSus));
 
-            Paciente encontrado =
-                    pacienteService.findByCartaoSus(cartaoSus);
+            Paciente encontrado
+                    = pacienteService.findByCartaoSus(cartaoSus);
 
             assertNotNull(encontrado);
             assertEquals("Paciente Teste", encontrado.getNome());
 
             // Verifica a regra de cartão SUS único.
-            assertThrows(IllegalArgumentException.class, () ->
-                    pacienteService.save(
+            assertThrows(IllegalArgumentException.class, ()
+                    -> pacienteService.save(
                             new Paciente("Outro Paciente", cartaoSus)));
 
             encontrado.setNome("Paciente Atualizado");
@@ -116,8 +121,8 @@ public class PersistenciaRepositoryTest {
 
             sincronizarBanco();
 
-            Paciente atualizado =
-                    pacienteService.findByCartaoSus(cartaoSus);
+            Paciente atualizado
+                    = pacienteService.findByCartaoSus(cartaoSus);
 
             assertEquals("Paciente Atualizado", atualizado.getNome());
 
@@ -243,8 +248,8 @@ public class PersistenciaRepositoryTest {
 
             sincronizarBanco();
 
-            Paciente encontrado =
-                    pacienteService.findByCartaoSus(cartaoSus);
+            Paciente encontrado
+                    = pacienteService.findByCartaoSus(cartaoSus);
 
             assertNotNull(encontrado);
             assertEquals(1, encontrado.getConsultas().size());
@@ -253,8 +258,8 @@ public class PersistenciaRepositoryTest {
                     encontrado.getConsultas().get(0).getId());
 
             // Verifica o relacionamento no sentido inverso.
-            Consulta consultaEncontrada =
-                    consultaRepository.findById(salva.getId())
+            Consulta consultaEncontrada
+                    = consultaRepository.findById(salva.getId())
                             .orElseThrow();
 
             assertNotNull(consultaEncontrada.getPaciente());
@@ -268,8 +273,8 @@ public class PersistenciaRepositoryTest {
 
             sincronizarBanco();
 
-            Paciente atualizado =
-                    pacienteService.findByCartaoSus(cartaoSus);
+            Paciente atualizado
+                    = pacienteService.findByCartaoSus(cartaoSus);
 
             assertEquals("Paciente Atualizado",
                     atualizado.getNome());
@@ -278,6 +283,307 @@ public class PersistenciaRepositoryTest {
 
             assertEquals(salva.getId(),
                     atualizado.getConsultas().get(0).getId());
+        });
+    }
+
+    private Especialidade persistirEspecialidade() {
+        Especialidade especialidade = new Especialidade(
+                "Especialidade " + UUID.randomUUID(),
+                "Especialidade para teste"
+        );
+
+        entityManager.persist(especialidade);
+
+        return especialidade;
+    }
+
+    private UnidadeSaude persistirUnidadeSaude() {
+        String cnes = String.valueOf(
+                java.util.concurrent.ThreadLocalRandom.current()
+                        .nextInt(1000000, 10000000));
+
+        UnidadeSaude unidade = new UnidadeSaude(
+                "UBS Teste",
+                cnes,
+                "Rua Teste, 100",
+                "74999999999"
+        );
+
+        entityManager.persist(unidade);
+
+        return unidade;
+    }
+
+    private Medico persistirMedico() {
+        Medico medico = new Medico(
+                "Médico Teste",
+                UUID.randomUUID().toString(),
+                "74999999999",
+                persistirEspecialidade(),
+                persistirUnidadeSaude()
+        );
+
+        entityManager.persist(medico);
+
+        return medico;
+    }
+
+    @Test
+    public void devePersistirEspecialidade() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Especialidade especialidade = persistirEspecialidade();
+
+            sincronizarBanco();
+
+            Especialidade encontrada = entityManager.find(
+                    Especialidade.class, especialidade.getId());
+
+            assertNotNull(encontrada);
+            assertEquals(especialidade.getNome(),
+                    encontrada.getNome());
+            assertEquals("Especialidade para teste",
+                    encontrada.getDescricao());
+        });
+    }
+
+    @Test
+    public void devePersistirUnidadeSaude() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            UnidadeSaude unidade = persistirUnidadeSaude();
+
+            sincronizarBanco();
+
+            UnidadeSaude encontrada = entityManager.find(
+                    UnidadeSaude.class, unidade.getId());
+
+            assertNotNull(encontrada);
+            assertEquals("UBS Teste", encontrada.getNome());
+            assertEquals(unidade.getCnes(), encontrada.getCnes());
+            assertEquals("Rua Teste, 100",
+                    encontrada.getEndereco());
+        });
+    }
+
+    @Test
+    public void devePersistirMedico() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Medico medico = persistirMedico();
+
+            sincronizarBanco();
+
+            Medico encontrado = entityManager.find(
+                    Medico.class, medico.getId());
+
+            assertNotNull(encontrado);
+            assertEquals("Médico Teste", encontrado.getNome());
+            assertEquals(medico.getCrm(), encontrado.getCrm());
+            assertEquals(20,
+                    encontrado.getLimiteAtendimentosDiarios());
+        });
+    }
+
+    @Test
+    public void devePersistirRelacionamentoMedicoEspecialidade() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Medico medico = persistirMedico();
+
+            Long especialidadeId
+                    = medico.getEspecialidade().getId();
+
+            sincronizarBanco();
+
+            Medico encontrado = entityManager.find(
+                    Medico.class, medico.getId());
+
+            assertNotNull(encontrado.getEspecialidade());
+
+            assertEquals(especialidadeId,
+                    encontrado.getEspecialidade().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirRelacionamentoMedicoUnidadeSaude() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Medico medico = persistirMedico();
+
+            Long unidadeId = medico.getUnidadeSaude().getId();
+
+            sincronizarBanco();
+
+            Medico encontrado = entityManager.find(
+                    Medico.class, medico.getId());
+
+            assertNotNull(encontrado.getUnidadeSaude());
+
+            assertEquals(unidadeId,
+                    encontrado.getUnidadeSaude().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirRelacionamentoConsultaMedico() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Medico medico = persistirMedico();
+
+            Consulta consulta = new Consulta(
+                    medico.getEspecialidade().getNome(),
+                    "20/12/2026"
+            );
+
+            consulta.setMedico(medico);
+
+            entityManager.persist(consulta);
+
+            sincronizarBanco();
+
+            Consulta encontrada = entityManager.find(
+                    Consulta.class, consulta.getId());
+
+            assertNotNull(encontrada.getMedico());
+
+            assertEquals(medico.getId(),
+                    encontrada.getMedico().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirRelacionamentoExameUnidadeSaude() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            UnidadeSaude unidade = persistirUnidadeSaude();
+
+            Exame exame = new Exame(
+                    "Hemograma", "20/12/2026");
+
+            exame.setUnidadeSaude(unidade);
+
+            entityManager.persist(exame);
+
+            sincronizarBanco();
+
+            Exame encontrado = entityManager.find(
+                    Exame.class, exame.getId());
+
+            assertNotNull(encontrado.getUnidadeSaude());
+
+            assertEquals(unidade.getId(),
+                    encontrado.getUnidadeSaude().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirRelacionamentoExamePaciente() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Paciente paciente = pacienteService.save(
+                    new Paciente(
+                            "Paciente Teste",
+                            UUID.randomUUID().toString()
+                    )
+            );
+
+            Exame exame = new Exame(
+                    "Hemograma", "20/12/2026");
+
+            exame.setPaciente(paciente);
+
+            entityManager.persist(exame);
+
+            sincronizarBanco();
+
+            Exame encontrado = entityManager.find(
+                    Exame.class, exame.getId());
+
+            assertNotNull(encontrado.getPaciente());
+
+            assertEquals(paciente.getId(),
+                    encontrado.getPaciente().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirReceitaComConsulta() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Consulta consulta = new Consulta(
+                    "Cardiologia", "20/12/2026");
+
+            entityManager.persist(consulta);
+
+            LocalDate data = LocalDate.now();
+
+            Receita receita = new Receita(
+                    "Paracetamol",
+                    "500 mg",
+                    "Instruções para teste",
+                    data,
+                    consulta
+            );
+
+            entityManager.persist(receita);
+
+            sincronizarBanco();
+
+            Receita encontrada = entityManager.find(
+                    Receita.class, receita.getId());
+
+            assertNotNull(encontrada);
+
+            assertEquals("Paracetamol",
+                    encontrada.getMedicamento());
+
+            assertEquals("500 mg",
+                    encontrada.getDosagem());
+
+            assertEquals(data,
+                    encontrada.getDataEmissao());
+
+            assertNotNull(encontrada.getConsulta());
+
+            assertEquals(consulta.getId(),
+                    encontrada.getConsulta().getId());
+        });
+    }
+
+    @Test
+    public void devePersistirAlteracaoDoLimiteDiario() {
+        transaction.executeWithoutResult(status -> {
+            status.setRollbackOnly();
+
+            Medico medico = persistirMedico();
+
+            Long id = medico.getId();
+
+            sincronizarBanco();
+
+            Medico encontrado = entityManager.find(
+                    Medico.class, id);
+
+            encontrado.setLimiteAtendimentosDiarios(10);
+
+            sincronizarBanco();
+
+            Medico atualizado = entityManager.find(
+                    Medico.class, id);
+
+            assertEquals(10,
+                    atualizado.getLimiteAtendimentosDiarios());
         });
     }
 }
